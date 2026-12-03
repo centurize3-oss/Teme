@@ -6,7 +6,7 @@ local ThemeManager = {} do
     ThemeManager.Library = nil
 
     ThemeManager.BuiltInThemes = {
-        ['ELYSION'] = {1, httpService:JSONDecode('{"FontColor":"F5EAD6","MainColor":"202024","AccentColor":"E8C98B","BackgroundColor":"171719","OutlineColor":"38363A"}')},
+        ['ELYSION'] = {1, httpService:JSONDecode('{"FontColor":"FFFFFF","MainColor":"252525","AccentColor":"FFFFFF","BackgroundColor":"171717","OutlineColor":"454545"}')}, 
 
         ['Default'] = {2, httpService:JSONDecode('{"FontColor":"ffffff","MainColor":"181818","AccentColor":"4777b6","BackgroundColor":"141414","OutlineColor":"1f1f1f"}')},
         ['Primordial'] = {3, httpService:JSONDecode('{"FontColor":"ffffff","MainColor":"181818","AccentColor":"d7a6b0","BackgroundColor":"1f1f1f","OutlineColor":"2a2a2a"}')},
