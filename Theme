@@ -1,0 +1,356 @@
+
+local httpService = game:GetService("HttpService")
+
+local ThemeManager = {} do
+    ThemeManager.Folder = 'LinoriaLibSettings'
+    ThemeManager.Library = nil
+
+    ThemeManager.BuiltInThemes = {
+        ['ELYSION'] = {1, httpService:JSONDecode('{"FontColor":"F5EAD6","MainColor":"202024","AccentColor":"E8C98B","BackgroundColor":"171719","OutlineColor":"38363A"}')},
+
+        ['Default'] = {2, httpService:JSONDecode('{"FontColor":"ffffff","MainColor":"181818","AccentColor":"4777b6","BackgroundColor":"141414","OutlineColor":"1f1f1f"}')},
+        ['Primordial'] = {3, httpService:JSONDecode('{"FontColor":"ffffff","MainColor":"181818","AccentColor":"d7a6b0","BackgroundColor":"1f1f1f","OutlineColor":"2a2a2a"}')},
+        ['BBot'] = {4, httpService:JSONDecode('{"FontColor":"ffffff","MainColor":"1e1e1e","AccentColor":"7e48a3","BackgroundColor":"232323","OutlineColor":"141414"}')},
+        ['Fatality'] = {5, httpService:JSONDecode('{"FontColor":"ffffff","MainColor":"1e1842","AccentColor":"c50754","BackgroundColor":"191335","OutlineColor":"3c355d"}')},
+        ['Jester'] = {6, httpService:JSONDecode('{"FontColor":"ffffff","MainColor":"242424","AccentColor":"db4467","BackgroundColor":"1c1c1c","OutlineColor":"373737"}')},
+        ['Mint'] = {7, httpService:JSONDecode('{"FontColor":"ffffff","MainColor":"242424","AccentColor":"3db488","BackgroundColor":"1c1c1c","OutlineColor":"373737"}')},
+        ['Tokyo Night'] = {8, httpService:JSONDecode('{"FontColor":"ffffff","MainColor":"191925","AccentColor":"6759b3","BackgroundColor":"16161f","OutlineColor":"323232"}')},
+        ['Ubuntu'] = {9, httpService:JSONDecode('{"FontColor":"ffffff","MainColor":"3e3e3e","AccentColor":"e2581e","BackgroundColor":"323232","OutlineColor":"191919"}')},
+        ['Quartz'] = {10, httpService:JSONDecode('{"FontColor":"ffffff","MainColor":"232330","AccentColor":"426e87","BackgroundColor":"1d1b26","OutlineColor":"27232f"}')},
+
+        ['Midnight'] = {11, httpService:JSONDecode('{"FontColor":"FFFFFF","MainColor":"171C29","AccentColor":"6585D8","BackgroundColor":"10131D","OutlineColor":"30394E"}')},
+        ['Blood'] = {12, httpService:JSONDecode('{"FontColor":"FFFFFF","MainColor":"251719","AccentColor":"E04455","BackgroundColor":"160E10","OutlineColor":"43252B"}')},
+        ['Ocean'] = {13, httpService:JSONDecode('{"FontColor":"FFFFFF","MainColor":"172832","AccentColor":"36A9C9","BackgroundColor":"101C24","OutlineColor":"294653"}')},
+        ['Emerald'] = {14, httpService:JSONDecode('{"FontColor":"FFFFFF","MainColor":"17271F","AccentColor":"36B878","BackgroundColor":"101A15","OutlineColor":"294B39"}')},
+        ['Violet'] = {15, httpService:JSONDecode('{"FontColor":"FFFFFF","MainColor":"21182F","AccentColor":"A879E8","BackgroundColor":"171020","OutlineColor":"3B2A50"}')},
+        ['Crimson'] = {16, httpService:JSONDecode('{"FontColor":"FFFFFF","MainColor":"291719","AccentColor":"C52D48","BackgroundColor":"190E10","OutlineColor":"49252B"}')},
+        ['Arctic'] = {17, httpService:JSONDecode('{"FontColor":"FFFFFF","MainColor":"26323C","AccentColor":"8BD8F0","BackgroundColor":"19232B","OutlineColor":"435665"}')},
+        ['Sunset'] = {18, httpService:JSONDecode('{"FontColor":"FFFFFF","MainColor":"30201D","AccentColor":"F18B54","BackgroundColor":"201512","OutlineColor":"56372B"}')},
+        ['Rose Gold'] = {19, httpService:JSONDecode('{"FontColor":"FFF0E8","MainColor":"292020","AccentColor":"D99B91","BackgroundColor":"1C1516","OutlineColor":"493333"}')},
+        ['Cyber'] = {20, httpService:JSONDecode('{"FontColor":"FFFFFF","MainColor":"171D20","AccentColor":"00E5D0","BackgroundColor":"0D1215","OutlineColor":"263A3C"}')},
+        ['Amethyst'] = {21, httpService:JSONDecode('{"FontColor":"FFFFFF","MainColor":"251C35","AccentColor":"B18AE8","BackgroundColor":"181225","OutlineColor":"403057"}')},
+        ['Carbon'] = {22, httpService:JSONDecode('{"FontColor":"FFFFFF","MainColor":"252525","AccentColor":"AAAAAA","BackgroundColor":"151515","OutlineColor":"383838"}')},
+        ['Gold'] = {23, httpService:JSONDecode('{"FontColor":"FFF4D6","MainColor":"292318","AccentColor":"D9AA45","BackgroundColor":"19150E","OutlineColor":"493B23"}')},
+        ['Inferno'] = {24, httpService:JSONDecode('{"FontColor":"FFFFFF","MainColor":"291C17","AccentColor":"FF783D","BackgroundColor":"19100D","OutlineColor":"493027"}')},
+    }
+
+    function ThemeManager:ApplyTheme(theme)
+        local customThemeData = self:GetCustomTheme(theme)
+        local data = customThemeData or self.BuiltInThemes[theme]
+
+        if not data then return end
+
+        local scheme = customThemeData or data[2]
+
+        for idx, col in next, scheme do
+            self.Library[idx] = Color3.fromHex(col)
+
+            if Options[idx] then
+                Options[idx]:SetValueRGB(Color3.fromHex(col))
+            end
+        end
+
+        self:ThemeUpdate()
+    end
+
+    function ThemeManager:ThemeUpdate()
+        local options = {
+            "FontColor",
+            "MainColor",
+            "AccentColor",
+            "BackgroundColor",
+            "OutlineColor"
+        }
+
+        for _, field in next, options do
+            if Options and Options[field] then
+                self.Library[field] = Options[field].Value
+            end
+        end
+
+        self.Library.AccentColorDark =
+            self.Library:GetDarkerColor(self.Library.AccentColor)
+
+        self.Library:UpdateColorsUsingRegistry()
+    end
+
+    -- ALWAYS LOAD ELYSION
+    function ThemeManager:LoadDefault()
+        local theme = 'ELYSION'
+
+        if Options and Options.ThemeManager_ThemeList then
+            Options.ThemeManager_ThemeList:SetValue(theme)
+        else
+            self:ApplyTheme(theme)
+        end
+    end
+
+    function ThemeManager:SaveDefault(theme)
+        writefile(self.Folder .. '/themes/default.txt', theme)
+    end
+
+    function ThemeManager:CreateThemeManager(groupbox)
+        groupbox:AddLabel('Background color')
+            :AddColorPicker('BackgroundColor', {
+                Default = self.Library.BackgroundColor
+            })
+
+        groupbox:AddLabel('Main color')
+            :AddColorPicker('MainColor', {
+                Default = self.Library.MainColor
+            })
+
+        groupbox:AddLabel('Accent color')
+            :AddColorPicker('AccentColor', {
+                Default = self.Library.AccentColor
+            })
+
+        groupbox:AddLabel('Outline color')
+            :AddColorPicker('OutlineColor', {
+                Default = self.Library.OutlineColor
+            })
+
+        groupbox:AddLabel('Font color')
+            :AddColorPicker('FontColor', {
+                Default = self.Library.FontColor
+            })
+
+        local ThemesArray = {}
+
+        for Name, Theme in next, self.BuiltInThemes do
+            table.insert(ThemesArray, Name)
+        end
+
+        table.sort(ThemesArray, function(a, b)
+            return self.BuiltInThemes[a][1] < self.BuiltInThemes[b][1]
+        end)
+
+        groupbox:AddDivider()
+
+        groupbox:AddDropdown('ThemeManager_ThemeList', {
+            Text = 'Theme list',
+            Values = ThemesArray,
+            Default = 1
+        })
+
+        groupbox:AddButton('Set as default', function()
+            self:SaveDefault(Options.ThemeManager_ThemeList.Value)
+            self.Library:Notify(
+                string.format(
+                    'Set default theme to %q',
+                    Options.ThemeManager_ThemeList.Value
+                )
+            )
+        end)
+
+        Options.ThemeManager_ThemeList:OnChanged(function()
+            self:ApplyTheme(Options.ThemeManager_ThemeList.Value)
+        end)
+
+        groupbox:AddDivider()
+
+        groupbox:AddInput('ThemeManager_CustomThemeName', {
+            Text = 'Custom theme name'
+        })
+
+        groupbox:AddDropdown('ThemeManager_CustomThemeList', {
+            Text = 'Custom themes',
+            Values = self:ReloadCustomThemes(),
+            AllowNull = true,
+            Default = 1
+        })
+
+        groupbox:AddDivider()
+
+        groupbox:AddButton('Save theme', function()
+            self:SaveCustomTheme(
+                Options.ThemeManager_CustomThemeName.Value
+            )
+
+            Options.ThemeManager_CustomThemeList:SetValues(
+                self:ReloadCustomThemes()
+            )
+
+            Options.ThemeManager_CustomThemeList:SetValue(nil)
+        end):AddButton('Load theme', function()
+            self:ApplyTheme(
+                Options.ThemeManager_CustomThemeList.Value
+            )
+        end)
+
+        groupbox:AddButton('Refresh list', function()
+            Options.ThemeManager_CustomThemeList:SetValues(
+                self:ReloadCustomThemes()
+            )
+
+            Options.ThemeManager_CustomThemeList:SetValue(nil)
+        end)
+
+        groupbox:AddButton('Set as default', function()
+            local selected = Options.ThemeManager_CustomThemeList.Value
+
+            if selected ~= nil and selected ~= '' then
+                self:SaveDefault(selected)
+
+                self.Library:Notify(
+                    string.format('Set default theme to %q', selected)
+                )
+            end
+        end)
+
+        -- ELYSION is selected every time this manager initializes.
+        self:LoadDefault()
+
+        local function UpdateTheme()
+            self:ThemeUpdate()
+        end
+
+        Options.BackgroundColor:OnChanged(UpdateTheme)
+        Options.MainColor:OnChanged(UpdateTheme)
+        Options.AccentColor:OnChanged(UpdateTheme)
+        Options.OutlineColor:OnChanged(UpdateTheme)
+        Options.FontColor:OnChanged(UpdateTheme)
+    end
+
+    function ThemeManager:GetCustomTheme(file)
+        if not file or file == '' then
+            return nil
+        end
+
+        local path = self.Folder .. '/themes/' .. file
+
+        if not isfile(path) then
+            return nil
+        end
+
+        local data = readfile(path)
+
+        local success, decoded = pcall(
+            httpService.JSONDecode,
+            httpService,
+            data
+        )
+
+        if not success then
+            return nil
+        end
+
+        return decoded
+    end
+
+    function ThemeManager:SaveCustomTheme(file)
+        if not file or file:gsub(' ', '') == '' then
+            return self.Library:Notify(
+                'Invalid file name for theme (empty)',
+                3
+            )
+        end
+
+        local theme = {}
+
+        local fields = {
+            "FontColor",
+            "MainColor",
+            "AccentColor",
+            "BackgroundColor",
+            "OutlineColor"
+        }
+
+        for _, field in next, fields do
+            theme[field] = Options[field].Value:ToHex()
+        end
+
+        writefile(
+            self.Folder .. '/themes/' .. file .. '.json',
+            httpService:JSONEncode(theme)
+        )
+    end
+
+    function ThemeManager:ReloadCustomThemes()
+        local list = listfiles(self.Folder .. '/themes')
+        local out = {}
+
+        for i = 1, #list do
+            local file = list[i]
+
+            if file:sub(-5) == '.json' then
+                local pos = file:find('.json', 1, true)
+                local char = file:sub(pos, pos)
+
+                while char ~= '/' and char ~= '\\' and char ~= '' do
+                    pos = pos - 1
+                    char = file:sub(pos, pos)
+                end
+
+                if char == '/' or char == '\\' then
+                    table.insert(out, file:sub(pos + 1))
+                end
+            end
+        end
+
+        return out
+    end
+
+    function ThemeManager:SetLibrary(lib)
+        self.Library = lib
+    end
+
+    function ThemeManager:BuildFolderTree()
+        local paths = {}
+
+        local parts = self.Folder:split('/')
+
+        for idx = 1, #parts do
+            paths[#paths + 1] = table.concat(parts, '/', 1, idx)
+        end
+
+        table.insert(paths, self.Folder .. '/themes')
+        table.insert(paths, self.Folder .. '/settings')
+
+        for i = 1, #paths do
+            local str = paths[i]
+
+            if not isfolder(str) then
+                makefolder(str)
+            end
+        end
+    end
+
+    function ThemeManager:SetFolder(folder)
+        self.Folder = folder
+        self:BuildFolderTree()
+    end
+
+    function ThemeManager:CreateGroupBox(tab)
+        assert(
+            self.Library,
+            'Must set ThemeManager.Library first!'
+        )
+
+        return tab:AddLeftGroupbox('Themes')
+    end
+
+    function ThemeManager:ApplyToTab(tab)
+        assert(
+            self.Library,
+            'Must set ThemeManager.Library first!'
+        )
+
+        local groupbox = self:CreateGroupBox(tab)
+
+        self:CreateThemeManager(groupbox)
+    end
+
+    function ThemeManager:ApplyToGroupbox(groupbox)
+        assert(
+            self.Library,
+            'Must set ThemeManager.Library first!'
+        )
+
+        self:CreateThemeManager(groupbox)
+    end
+
+    ThemeManager:BuildFolderTree()
+end
+
+return ThemeManager
